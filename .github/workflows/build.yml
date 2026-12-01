@@ -54,12 +54,17 @@ jobs:
       - name: Add Ben to Firefox for Android
         run: python3 ben/fenix-integration/apply.py firefox
 
-      - name: Cache Mozilla build tools
-        uses: actions/cache@v4
+      # Caches are saved even when the build fails, so a retry after a fix is faster.
+      - name: Restore build caches
+        id: caches
+        uses: actions/cache/restore@v4
         with:
-          path: .mozbuild
-          key: mozbuild-${{ runner.os }}-${{ hashFiles('firefox/python/mozboot/mozboot/android.py') }}
-          restore-keys: mozbuild-${{ runner.os }}-
+          path: |
+            .mozbuild
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ben-build-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: ben-build-${{ runner.os }}-
 
       - name: Configure an Android artifact build
         working-directory: firefox
@@ -115,6 +120,16 @@ jobs:
             --title "Ben (latest build)" \
             --notes "Built from ${GITHUB_SHA::7} on Firefox ${FIREFOX_BRANCH}. Install Ben-arm64-debug.apk on a 64-bit Android phone." \
             --prerelease --target "$GITHUB_SHA"
+
+      - name: Save build caches
+        if: always() && steps.caches.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .mozbuild
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ben-build-${{ runner.os }}-${{ github.run_id }}
 
       - name: Show disk use
         if: always()

@@ -45,14 +45,19 @@ def edit(path: Path, anchor: str, insert: str, *, after: bool = True, marker: st
 
 
 def step_copy_modules(ff: Path) -> None:
-    """Copy ben-core and ben-android next to Fenix's app module."""
-    dest = ff / "mobile/android/fenix"
-    for name in ("ben-core", "ben-android"):
-        target = dest / name
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(BEN / name, target, ignore=shutil.ignore_patterns("build", ".gradle"))
-        print(f"  copied {name} -> {target}")
+    """Copy ben-android next to Fenix's app module, with ben-core's code merged in.
+
+    ben-core stays a separate folder in Ben's repository (so it can be built and
+    tested on its own), but inside Firefox it is compiled as part of ben-android:
+    Firefox's Gradle setup does not pick up extra source folders.
+    """
+    target = ff / "mobile/android/fenix/ben-android"
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(BEN / "ben-android", target, ignore=shutil.ignore_patterns("build", ".gradle"))
+    shutil.copytree(BEN / "ben-core/src/main/kotlin", target / "src/main/java", dirs_exist_ok=True)
+    shutil.copytree(BEN / "ben-core/src/test/kotlin", target / "src/test/java", dirs_exist_ok=True)
+    print(f"  copied ben-android + ben-core -> {target}")
 
 
 def step_gradle(ff: Path) -> None:

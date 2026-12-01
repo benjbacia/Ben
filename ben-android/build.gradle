@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // Ben Browser's Android module, built inside the Firefox source tree at
-// mobile/android/fenix/ben-android (fenix-integration/apply.py puts it there).
-// ben-core is compiled into it as a second source folder.
+// mobile/android/fenix/ben-android (fenix-integration/apply.py puts it there,
+// with ben-core's sources merged into src/main/java).
 // Set up like an Android Components module: Kotlin is built into the Android
 // Gradle plugin here, and common-config.gradle sets the SDK levels.
 
@@ -18,11 +18,6 @@ android {
 
     buildFeatures {
         compose = true
-    }
-
-    sourceSets {
-        main.java.srcDirs += ['../ben-core/src/main/kotlin']
-        test.java.srcDirs += ['../ben-core/src/test/kotlin']
     }
 }
 
