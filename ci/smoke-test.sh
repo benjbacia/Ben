@@ -14,6 +14,16 @@ OUT=smoke
 mkdir -p "$OUT"
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null || true; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" > /dev/null 2>&1 || true; }
+# Tap the on-screen element whose text is exactly $1. Returns 1 if not found.
+tap_text() {
+  dump
+  local b
+  b=$(grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" | grep -o 'bounds="[^"]*"' | head -1)
+  [ -z "$b" ] && return 1
+  set -- $(echo "$b" | grep -o '[0-9]\+')
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
 alive() { [ -n "$(adb shell pidof "$PKG" | tr -d '\r')" ]; }
 fail() {
   echo "SMOKE TEST FAILED: $1"
@@ -46,17 +56,33 @@ shot 2-page
 alive || fail "app died after opening a page"
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then fail "crash after opening a page"; fi
 
+echo "== Accepting the uBlock Origin prompt, if shown"
+# Ben installs uBlock Origin on first launch; Firefox asks the user to confirm.
+for i in 1 2 3; do
+  dump
+  if grep -q 'text="Add uBlock Origin"' "$OUT/ui.xml"; then
+    tap_text "Add" && echo "Tapped Add"
+    sleep 8
+    # Firefox may then show "uBlock Origin was added"; dismiss it.
+    tap_text "OK" || tap_text "Okay, got it" || tap_text "Done" || adb shell input keyevent KEYCODE_BACK
+    break
+  fi
+  sleep 5
+done
+sleep 5
+shot 3-after-ublock
+alive || fail "app died after the uBlock Origin prompt"
+
 echo "== Opening the tab drawer"
 # Fenix opens its tab tray from this extra on HomeActivity (OpenTabsTrayIntentProcessor).
 adb shell am start -n "$PKG/org.mozilla.fenix.HomeActivity" --ez open_to_tabs_tray true > /dev/null
 sleep 15
-shot 3-drawer
+shot 4-drawer
 alive || fail "app died after opening the tab drawer"
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then fail "crash after opening the tab drawer"; fi
 
 # Check what is on screen: Ben's drawer shows the default space, "Personal".
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-adb pull /sdcard/ui.xml "$OUT/ui.xml" > /dev/null 2>&1 || true
+dump
 echo "Texts on screen:"
 grep -o 'text="[^"]\+"' "$OUT/ui.xml" 2>/dev/null | sed 's/text=//' | head -30 | tr '\n' ' '; echo
 if grep -q 'text="Personal"' "$OUT/ui.xml" 2>/dev/null; then
