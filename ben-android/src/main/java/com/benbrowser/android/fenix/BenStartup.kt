@@ -12,6 +12,7 @@ import com.benbrowser.android.BenComponents
 import com.benbrowser.android.adblock.AdBlockFeature
 import com.benbrowser.android.boosts.BoostsFeature
 import com.benbrowser.android.littleben.LittleBen
+import com.benbrowser.android.persist.allowDisk
 import com.benbrowser.android.livefolders.LiveFolderWorker
 import mozilla.components.browser.state.store.BrowserStore
 import mozilla.components.concept.engine.Engine
@@ -31,7 +32,7 @@ object BenStartup {
         val ben = BenComponents.init(context) { browserStore }
         ben.engine = engine
         ben.onBrowserStoreReady()
-        LiveFolderWorker.schedule(context)
+        allowDisk { LiveFolderWorker.schedule(context) }
         LittleBen.configure(
             engine = engine,
             openInMainBrowser = { ctx, url ->
@@ -78,6 +79,8 @@ object BenStartup {
         try {
             block()
         } catch (e: Exception) {
+            Log.e(TAG, "Ben failed during $where; continuing without it", e)
+        } catch (e: LinkageError) {
             Log.e(TAG, "Ben failed during $where; continuing without it", e)
         }
     }

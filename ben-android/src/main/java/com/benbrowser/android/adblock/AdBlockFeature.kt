@@ -8,6 +8,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.benbrowser.android.persist.allowDisk
 import com.benbrowser.core.adblock.AdBlock
 import com.benbrowser.core.model.AdBlockLevel
 import com.benbrowser.core.state.BenStore
@@ -35,7 +36,8 @@ class AdBlockFeature(
     private val store: BenStore,
     private val reapplyPolicy: () -> Unit,
 ) {
-    private val prefs = context.applicationContext.getSharedPreferences("ben_adblock", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs by lazy { allowDisk { appContext.getSharedPreferences("ben_adblock", Context.MODE_PRIVATE) } }
     private val main = Handler(Looper.getMainLooper())
     private var lastLevel: AdBlockLevel? = null
     private var stop: (() -> Unit)? = null
@@ -87,10 +89,12 @@ class AdBlockFeature(
         }
     }
 
-    private fun memory() = AdBlock.Memory(
-        installedByBen = prefs.getBoolean(KEY_INSTALLED, false),
-        failedAttempts = prefs.getInt(KEY_FAILED, 0),
-    )
+    private fun memory() = allowDisk {
+        AdBlock.Memory(
+            installedByBen = prefs.getBoolean(KEY_INSTALLED, false),
+            failedAttempts = prefs.getInt(KEY_FAILED, 0),
+        )
+    }
 
     private fun remember(m: AdBlock.Memory) {
         prefs.edit().putBoolean(KEY_INSTALLED, m.installedByBen).putInt(KEY_FAILED, m.failedAttempts).apply()

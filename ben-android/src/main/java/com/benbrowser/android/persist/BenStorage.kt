@@ -26,18 +26,21 @@ import java.io.File
  */
 class BenStorage(context: Context) {
 
-    private val dir = File(context.filesDir, "ben").apply { mkdirs() }
-    private val sessionFile = AtomicFile(File(dir, "ben-session.json"))
-    private val backupFile = AtomicFile(File(dir, "ben-session.backup.json"))
-    private val boostsFile = AtomicFile(File(dir, "boosts.json"))
-    private val usageFile = AtomicFile(File(dir, "palette-usage.json"))
+    // Nothing touches the disk until first use (Firefox's StrictMode watches startup).
+    private val dir by lazy { allowDisk { File(context.filesDir, "ben").apply { mkdirs() } } }
+    private val sessionFile by lazy { AtomicFile(File(dir, "ben-session.json")) }
+    private val backupFile by lazy { AtomicFile(File(dir, "ben-session.backup.json")) }
+    private val boostsFile by lazy { AtomicFile(File(dir, "boosts.json")) }
+    private val usageFile by lazy { AtomicFile(File(dir, "palette-usage.json")) }
 
     private val thread = HandlerThread("BenStorage").apply { start() }
     private val handler = Handler(thread.looper)
     @Volatile private var pending: BenState? = null
     private var lastBackupAt = 0L
 
-    fun loadState(): BenState {
+    fun loadState(): BenState = allowDisk { loadStateInner() }
+
+    private fun loadStateInner(): BenState {
         for (file in listOf(sessionFile, backupFile)) {
             val text = read(file) ?: continue
             try {
@@ -72,7 +75,7 @@ class BenStorage(context: Context) {
         }
     }
 
-    fun loadBoosts(): List<Boost> = read(boostsFile)?.let { text ->
+    fun loadBoosts(): List<Boost> = allowDisk { read(boostsFile) }?.let { text ->
         runCatching { Json.parse(text).asList().mapNotNull { (it as? String)?.let(BoostCodec::decode) } }.getOrNull()
     } ?: emptyList()
 
@@ -80,7 +83,7 @@ class BenStorage(context: Context) {
         handler.post { write(boostsFile, Json.stringify(boosts.map(BoostCodec::encode))) }
     }
 
-    fun loadUsage(): UsageStats = read(usageFile)?.let { text ->
+    fun loadUsage(): UsageStats = allowDisk { read(usageFile) }?.let { text ->
         runCatching {
             val o = Json.parse(text).asObject() ?: return@runCatching null
             UsageStats(o.mapNotNull { (k, v) -> (v as? Number)?.toInt()?.let { k to it } }.toMap())

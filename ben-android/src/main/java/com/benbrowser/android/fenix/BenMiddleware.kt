@@ -44,58 +44,72 @@ class BenMiddleware(
         next: (BrowserAction) -> Unit,
         action: BrowserAction,
     ) {
-        (store as? BrowserStore)?.let(onStoreSeen)
-        val ben = benStore()
+        // Firefox's action always goes through exactly once, whatever happens in Ben.
+        // Ben's own work is wrapped so a Ben bug is logged instead of crashing the browser.
+        val ben = safely("load") {
+            (store as? BrowserStore)?.let(onStoreSeen)
+            benStore()
+        }
+        if (ben == null) {
+            next(action)
+            return
+        }
         when (action) {
             is TabListAction.AddTabAction -> {
-                val placed = place(ben, action.tab)
+                val placed = safely("place") { place(ben, action.tab) } ?: action.tab
                 next(if (placed === action.tab) action else action.copy(tab = placed))
-                ben.dispatch(added(placed, action.select))
+                safely("add") { ben.dispatch(added(placed, action.select)) }
             }
             is TabListAction.AddMultipleTabsAction -> {
-                val placed = action.tabs.map { place(ben, it) }
-                next(action.copy(tabs = placed))
-                placed.forEach { ben.dispatch(added(it, select = false)) }
+                val placed = safely("place") { action.tabs.map { place(ben, it) } } ?: action.tabs
+                next(if (placed == action.tabs) action else action.copy(tabs = placed))
+                safely("add") { placed.forEach { ben.dispatch(added(it, select = false)) } }
             }
             is TabListAction.RemoveTabAction -> {
                 next(action)
-                ben.dispatch(BenAction.TabsRemoved(listOf(action.tabId)))
-                syncSelection(store, ben)
+                safely("remove") {
+                    ben.dispatch(BenAction.TabsRemoved(listOf(action.tabId)))
+                    syncSelection(store, ben)
+                }
             }
             is TabListAction.RemoveTabsAction -> {
                 next(action)
-                ben.dispatch(BenAction.TabsRemoved(action.tabIds))
-                syncSelection(store, ben)
+                safely("remove") {
+                    ben.dispatch(BenAction.TabsRemoved(action.tabIds))
+                    syncSelection(store, ben)
+                }
             }
             is TabListAction.SelectTabAction -> {
                 next(action)
-                ben.dispatch(BenAction.TabSelected(action.tabId))
+                safely("select") { ben.dispatch(BenAction.TabSelected(action.tabId)) }
             }
             is ContentAction.UpdateUrlAction -> {
                 next(action)
-                ben.dispatch(BenAction.TabUrlChanged(action.sessionId, action.url))
+                safely("url") { ben.dispatch(BenAction.TabUrlChanged(action.sessionId, action.url)) }
             }
             is ContentAction.UpdateTitleAction -> {
                 next(action)
-                ben.dispatch(BenAction.TabTitleChanged(action.sessionId, action.title))
+                safely("title") { ben.dispatch(BenAction.TabTitleChanged(action.sessionId, action.title)) }
             }
-            is RestoreCompleteAction -> {
+            is RestoreCompleteAction, is TabListAction.RestoreAction -> {
                 next(action)
                 restored = true
-                ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
-            }
-            is TabListAction.RestoreAction -> {
-                next(action)
-                restored = true
-                ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
+                safely("restore") { ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId)) }
             }
             is TabListAction -> {
                 // Remove-all, moves and anything new: re-sync the whole list (only once restored).
                 next(action)
-                if (restored) ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
+                if (restored) safely("sync") { ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId)) }
             }
             else -> next(action)
         }
+    }
+
+    private inline fun <T> safely(what: String, block: () -> T): T? = try {
+        block()
+    } catch (e: Exception) {
+        android.util.Log.e("BenMiddleware", "Ben failed handling a tab event ($what)", e)
+        null
     }
 
     private fun place(ben: BenStore, tab: TabSessionState): TabSessionState {
