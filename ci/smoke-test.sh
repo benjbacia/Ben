@@ -56,19 +56,25 @@ shot 2-page
 alive || fail "app died after opening a page"
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then fail "crash after opening a page"; fi
 
-echo "== Accepting the uBlock Origin prompt, if shown"
 # Ben installs uBlock Origin on first launch; Firefox asks the user to confirm.
-for i in 1 2 3; do
-  dump
-  if grep -q 'text="Add uBlock Origin"' "$OUT/ui.xml"; then
-    tap_text "Add" && echo "Tapped Add"
-    sleep 8
-    # Firefox may then show "uBlock Origin was added"; dismiss it.
-    tap_text "OK" || tap_text "Okay, got it" || tap_text "Done" || adb shell input keyevent KEYCODE_BACK
-    break
-  fi
-  sleep 5
-done
+# The prompt can take a while (it downloads the add-on first), so wait up to a minute.
+accept_ublock() {
+  for i in $(seq 1 ${1:-12}); do
+    dump
+    if grep -q 'text="Add uBlock Origin"' "$OUT/ui.xml"; then
+      tap_text "Add" && echo "Tapped Add"
+      sleep 8
+      # Firefox may then confirm "uBlock Origin was added"; dismiss it.
+      tap_text "OK" || tap_text "Okay, got it" || tap_text "Done" || adb shell input keyevent KEYCODE_BACK
+      return 0
+    fi
+    sleep 5
+  done
+  return 1
+}
+
+echo "== Accepting the uBlock Origin prompt"
+accept_ublock 12 || echo "No uBlock Origin prompt within a minute"
 sleep 5
 shot 3-after-ublock
 alive || fail "app died after the uBlock Origin prompt"
@@ -83,6 +89,13 @@ if adb logcat -d | grep -q "FATAL EXCEPTION"; then fail "crash after opening the
 
 # Check what is on screen: Ben's drawer shows the default space, "Personal".
 dump
+if grep -q 'text="Add uBlock Origin"' "$OUT/ui.xml"; then
+  # The prompt arrived late; accept it and open the drawer again.
+  accept_ublock 1
+  adb shell am start -n "$PKG/org.mozilla.fenix.HomeActivity" --ez open_to_tabs_tray true > /dev/null
+  sleep 10
+  dump
+fi
 echo "Texts on screen:"
 grep -o 'text="[^"]\+"' "$OUT/ui.xml" 2>/dev/null | sed 's/text=//' | head -30 | tr '\n' ' '; echo
 if grep -q 'text="Personal"' "$OUT/ui.xml" 2>/dev/null; then
