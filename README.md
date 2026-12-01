@@ -11,9 +11,13 @@ the APK as the [latest release](../../releases/tag/latest). On your phone,
 open that page, download `Ben-arm64-debug.apk` and install it (Android asks
 once to allow installs from your browser). Builds take about an hour or two.
 
-**Current milestone:** Ben's code compiles inside Firefox for Android. The app
-still looks like Firefox Nightly debug; the next milestones wire in the tab
-drawer, spaces, Glance and the rest (see [INTEGRATION.md](INTEGRATION.md)).
+**Current milestone (2):** Ben runs inside Firefox for Android. The app is
+called Ben; the tab button opens Ben's drawer (spaces, Essentials, pinned tabs,
+folders); long-press a link for Glance; type `>` in the address bar for
+commands; ad blocking, Boosts and subscription-banner hiding are on. Ben
+Settings is in the space menu (the ⋮ next to the space name in the drawer).
+Not wired yet: split view on the page, compact mode, Little Ben's tile setup
+guide, and favicons in the drawer.
 
 ## How the build works
 

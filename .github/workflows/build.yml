@@ -9,6 +9,7 @@ name: Build Ben
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
