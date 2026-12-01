@@ -120,7 +120,7 @@ def step_startup(ff: Path) -> None:
     edit(
         ff / FENIX_JAVA / "components/Core.kt",
         anchor="                PictureInPictureMiddleware(),\n",
-        insert="                com.benbrowser.android.BenComponents.init(context) { store }.middleware, // Ben Browser\n",
+        insert="                com.benbrowser.android.BenComponents.init(context).middleware, // Ben Browser\n",
         marker="BenComponents.init(context)",
     )
     app = ff / FENIX_JAVA / "FenixApplication.kt"

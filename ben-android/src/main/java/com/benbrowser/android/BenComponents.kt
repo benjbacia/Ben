@@ -27,8 +27,20 @@ import mozilla.components.browser.state.store.BrowserStore
  */
 class BenComponents(
     context: Context,
-    private val browserStore: () -> BrowserStore,
+    browserStore: (() -> BrowserStore)? = null,
 ) {
+    /**
+     * Set by [attachBrowserStore]. Ben can be created before Fenix's BrowserStore
+     * exists (its middleware is part of that store), so the store is attached later.
+     */
+    @Volatile private var browserStoreProvider: (() -> BrowserStore)? = browserStore
+
+    fun attachBrowserStore(provider: () -> BrowserStore) {
+        if (browserStoreProvider == null) browserStoreProvider = provider
+    }
+
+    private fun browserStore(): BrowserStore = checkNotNull(browserStoreProvider) { "BrowserStore not attached yet" }()
+
     val appContext: Context = context.applicationContext
 
     /** Set at startup (BenStartup); used by screens that show pages. */
@@ -49,14 +61,15 @@ class BenComponents(
 
     val store: BenStore by lazy {
         BenStore(storage.loadState()).also { s ->
-            s.effectHandler = BenEffectHandler { effects.handle(it) }
+            // Effects need the BrowserStore; before it is attached there is nothing to act on.
+            s.effectHandler = BenEffectHandler { if (browserStoreProvider != null) effects.handle(it) }
             s.observe(storage::saveState)
             s.dispatch(BenAction.EnsureDefaultSpace())
         }
     }
 
     /** Add this to Fenix's BrowserStore middleware list. */
-    val middleware = BenMiddleware { store }
+    val middleware = BenMiddleware(benStore = { store }, onStoreSeen = { bs -> attachBrowserStore { bs } })
 
     val boosts: BoostsRepository by lazy { BoostsRepository(storage) }
 
@@ -89,7 +102,11 @@ class BenComponents(
         @Volatile private var instance: BenComponents? = null
 
         fun init(context: Context, browserStore: () -> BrowserStore): BenComponents =
-            instance ?: synchronized(this) { instance ?: BenComponents(context, browserStore).also { instance = it } }
+            init(context).also { it.attachBrowserStore(browserStore) }
+
+        /** For Fenix's Core.kt, where the BrowserStore is still being built. */
+        fun init(context: Context): BenComponents =
+            instance ?: synchronized(this) { instance ?: BenComponents(context).also { instance = it } }
 
         fun get(): BenComponents = checkNotNull(instance) { "BenComponents.init() must run first (FenixApplication.onCreate)" }
 

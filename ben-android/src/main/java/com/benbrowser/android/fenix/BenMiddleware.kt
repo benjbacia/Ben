@@ -15,6 +15,7 @@ import mozilla.components.browser.state.action.TabListAction
 import mozilla.components.browser.state.state.BrowserState
 import mozilla.components.browser.state.state.SessionState
 import mozilla.components.browser.state.state.TabSessionState
+import mozilla.components.browser.state.store.BrowserStore
 import mozilla.components.lib.state.Middleware
 import mozilla.components.lib.state.Store
 
@@ -28,6 +29,7 @@ import mozilla.components.lib.state.Store
  */
 class BenMiddleware(
     private val benStore: () -> BenStore,
+    private val onStoreSeen: (BrowserStore) -> Unit = {},
 ) : Middleware<BrowserState, BrowserAction> {
 
     /**
@@ -42,6 +44,7 @@ class BenMiddleware(
         next: (BrowserAction) -> Unit,
         action: BrowserAction,
     ) {
+        (store as? BrowserStore)?.let(onStoreSeen)
         val ben = benStore()
         when (action) {
             is TabListAction.AddTabAction -> {
