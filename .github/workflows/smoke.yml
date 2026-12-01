@@ -14,7 +14,7 @@ jobs:
       - name: Download the latest APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download --pattern 'Ben-arm64*.apk' --repo "$GITHUB_REPOSITORY" && ls *.apk && mv "$(ls Ben-arm64*.apk | head -1)" Ben-arm64.apk
+        run: gh release download --pattern 'Ben-arm64*.apk' --repo "$GITHUB_REPOSITORY" --output Ben-arm64.apk --clobber
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
