@@ -47,14 +47,23 @@ alive || fail "app died after opening a page"
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then fail "crash after opening a page"; fi
 
 echo "== Opening the tab drawer"
-# The tab-counter button's id differs between Firefox versions, so open the
-# drawer the way Fenix's own deep link does.
-adb shell am start -a android.intent.action.VIEW -d "fenix-nightly://open_tabs_tray" "$PKG" > /dev/null 2>&1 || true
-adb shell am start -a android.intent.action.VIEW -d "fenix://open_tabs_tray" "$PKG" > /dev/null 2>&1 || true
+# Fenix opens its tab tray from this extra on HomeActivity (OpenTabsTrayIntentProcessor).
+adb shell am start -n "$PKG/org.mozilla.fenix.HomeActivity" --ez open_to_tabs_tray true > /dev/null
 sleep 15
 shot 3-drawer
 alive || fail "app died after opening the tab drawer"
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then fail "crash after opening the tab drawer"; fi
+
+# Check what is on screen: Ben's drawer shows the default space, "Personal".
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+adb pull /sdcard/ui.xml "$OUT/ui.xml" > /dev/null 2>&1 || true
+echo "Texts on screen:"
+grep -o 'text="[^"]\+"' "$OUT/ui.xml" 2>/dev/null | sed 's/text=//' | head -30 | tr '\n' ' '; echo
+if grep -q 'text="Personal"' "$OUT/ui.xml" 2>/dev/null; then
+  echo "BEN DRAWER VISIBLE"
+else
+  fail "Ben's tab drawer did not appear"
+fi
 
 adb logcat -d > "$OUT/logcat.txt"
 echo "== Ben log lines"
