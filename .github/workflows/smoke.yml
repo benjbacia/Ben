@@ -1,4 +1,4 @@
-# Runs the emulator smoke test on the APK in the "latest" release, without
+# Runs the emulator smoke test on the APK in the newest release, without
 # rebuilding. Start it from the Actions tab ("Run workflow").
 name: Smoke test latest release
 
@@ -14,7 +14,7 @@ jobs:
       - name: Download the latest APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download latest --pattern 'Ben-arm64-debug.apk' --repo "$GITHUB_REPOSITORY"
+        run: gh release download --pattern 'Ben-arm64*.apk' --repo "$GITHUB_REPOSITORY" && ls *.apk && mv "$(ls Ben-arm64*.apk | head -1)" Ben-arm64.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -29,7 +29,7 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash ci/smoke-test.sh Ben-arm64-debug.apk
+          script: bash ci/smoke-test.sh Ben-arm64.apk
       - name: Upload logs and screenshots
         if: always()
         uses: actions/upload-artifact@v4

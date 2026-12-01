@@ -8,7 +8,7 @@
 # screenshots to ./smoke for the workflow to upload.
 
 set -u
-APK=${1:-Ben-arm64-debug.apk}
+APK=${1:-Ben-arm64.apk}
 PKG=org.mozilla.fenix.debug
 OUT=smoke
 mkdir -p "$OUT"

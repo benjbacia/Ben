@@ -6,10 +6,21 @@ and sync.
 
 ## Get the app
 
-Every push to `main` builds Ben in the cloud (GitHub Actions) and publishes
-the APK as the [latest release](../../releases/tag/latest). On your phone,
-open that page, download `Ben-arm64-debug.apk` and install it (Android asks
-once to allow installs from your browser). Builds take about an hour or two.
+Every push to `main` builds Ben in the cloud (GitHub Actions), tests that it
+opens on an Android emulator, and publishes it as a new
+[release](../../releases/latest) named after its version (for example
+`149.0a1-ben.12`). The 5 newest builds are kept.
+
+**With Obtainium (recommended):** in Obtainium, tap **Add App**, paste
+`https://github.com/benjbacia/Ben`, and tap **Add**. Obtainium installs Ben
+and offers each new build as an update.
+
+**By hand:** open the [latest release](../../releases/latest) on your phone,
+download `Ben-arm64.apk` and install it.
+
+Updates install over the previous build only when builds are signed with
+Ben's fixed key (the `BEN_KEYSTORE_B64` and `BEN_KEYSTORE_PASSWORD`
+repository secrets). Without them, uninstall the old build first.
 
 **Current milestone (2):** Ben runs inside Firefox for Android. The app is
 called Ben; the tab button opens Ben's drawer (spaces, Essentials, pinned tabs,

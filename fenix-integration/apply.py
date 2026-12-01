@@ -105,6 +105,16 @@ FENIX = "mobile/android/fenix/app/src/main"
 FENIX_JAVA = FENIX + "/java/org/mozilla/fenix"
 
 
+def step_versioning(ff: Path) -> None:
+    """Give each cloud build its own version name (e.g. 149.0a1-ben.12) so Obtainium sees updates."""
+    edit(
+        ff / "mobile/android/fenix/app/build.gradle",
+        anchor='            applicationIdSuffix ".fenix.debug"\n',
+        insert='            versionNameSuffix "-ben." + (System.getenv("BEN_BUILD_NUMBER") ?: "local") // Ben Browser\n',
+        marker="versionNameSuffix \"-ben.",
+    )
+
+
 def step_rename(ff: Path) -> None:
     """Call the app Ben."""
     replace(
@@ -250,6 +260,7 @@ STEPS = [
     ("Copy Ben modules", step_copy_modules),
     ("Add Ben to the Gradle build", step_gradle),
     ("Name the app Ben", step_rename),
+    ("Version each build", step_versioning),
     ("Start Ben with the app", step_startup),
     ("Ad blocking", step_ad_blocking),
     ("Ben's tab drawer", step_tab_tray),
