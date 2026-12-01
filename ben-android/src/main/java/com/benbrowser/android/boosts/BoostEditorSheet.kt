@@ -16,7 +16,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.benbrowser.android.R
+import com.benbrowser.android.ui.BenSlider
 import com.benbrowser.core.boosts.Boost
 import com.benbrowser.core.boosts.TextCase
 
@@ -49,14 +49,14 @@ fun BoostEditorSheet(initial: Boost, onChange: (Boost) -> Unit, onZap: () -> Uni
                 Text(b.domain, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Switch(checked = b.enabled, onCheckedChange = { set(b.copy(enabled = it)) })
             }
-            Labeled(stringResource(R.string.ben_boost_brightness)) { Slider(value = b.brightness.toFloat(), onValueChange = { set(b.copy(brightness = it.toDouble())) }, valueRange = 0.5f..1.5f) }
-            Labeled(stringResource(R.string.ben_boost_contrast)) { Slider(value = b.contrast.toFloat(), onValueChange = { set(b.copy(contrast = it.toDouble())) }, valueRange = 0.5f..1.5f) }
-            Labeled(stringResource(R.string.ben_boost_saturation)) { Slider(value = b.saturation.toFloat(), onValueChange = { set(b.copy(saturation = it.toDouble())) }, valueRange = 0f..1.5f) }
+            Labeled(stringResource(R.string.ben_boost_brightness)) { BenSlider(value = b.brightness.toFloat(), onValueChange = { set(b.copy(brightness = it.toDouble())) }, valueRange = 0.5f..1.5f) }
+            Labeled(stringResource(R.string.ben_boost_contrast)) { BenSlider(value = b.contrast.toFloat(), onValueChange = { set(b.copy(contrast = it.toDouble())) }, valueRange = 0.5f..1.5f) }
+            Labeled(stringResource(R.string.ben_boost_saturation)) { BenSlider(value = b.saturation.toFloat(), onValueChange = { set(b.copy(saturation = it.toDouble())) }, valueRange = 0f..1.5f) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.ben_boost_dark), Modifier.weight(1f))
                 Switch(checked = b.invert, onCheckedChange = { set(b.copy(invert = it)) })
             }
-            Labeled(stringResource(R.string.ben_boost_text_size)) { Slider(value = b.textScale.toFloat(), onValueChange = { set(b.copy(textScale = it.toDouble())) }, valueRange = 0.8f..1.6f) }
+            Labeled(stringResource(R.string.ben_boost_text_size)) { BenSlider(value = b.textScale.toFloat(), onValueChange = { set(b.copy(textScale = it.toDouble())) }, valueRange = 0.8f..1.6f) }
             Text(stringResource(R.string.ben_boost_case), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextCase.values().forEach { c ->

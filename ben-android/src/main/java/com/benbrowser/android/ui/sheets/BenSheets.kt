@@ -28,7 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.benbrowser.android.R
+import com.benbrowser.android.ui.BenSlider
 import com.benbrowser.android.ui.toColor
 import com.benbrowser.core.model.BenState
 import com.benbrowser.core.model.Space
@@ -180,14 +180,14 @@ fun SpaceEditorDialog(existing: Space?, onDone: (name: String, icon: String?, ow
                         Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
                             .background(Brush.horizontalGradient(theme.colors.map { it.rgb.toColor() }.ifEmpty { listOf(androidx.compose.ui.graphics.Color.Gray, androidx.compose.ui.graphics.Color.Gray) }.let { if (it.size == 1) it + it else it })),
                     )
-                    Slider(value = hue, onValueChange = { hue = it }, valueRange = 0f..359f)
+                    BenSlider(value = hue, onValueChange = { hue = it }, valueRange = 0f..359f)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(Harmony.FLOATING, Harmony.COMPLEMENTARY, Harmony.ANALOGOUS, Harmony.TRIADIC).forEach { h ->
                             FilterChip(selected = harmony == h, onClick = { harmony = h }, label = { Text(harmonyLabel(h)) })
                         }
                     }
                     Text(stringResource(R.string.ben_theme_strength), style = MaterialTheme.typography.bodySmall)
-                    Slider(value = opacity, onValueChange = { opacity = it }, valueRange = 0.1f..1f)
+                    BenSlider(value = opacity, onValueChange = { opacity = it }, valueRange = 0.1f..1f)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         theme.colors.forEach { c ->
                             Box(Modifier.size(24.dp).clip(CircleShape).background(c.rgb.toColor()).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
