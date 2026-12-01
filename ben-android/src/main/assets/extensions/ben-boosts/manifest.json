@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "Ben Boosts",
+  "version": "1.0",
+  "description": "Applies Ben Browser Boosts (per-site colors, fonts and Zap) and hides subscription banners.",
+  "browser_specific_settings": {
+    "gecko": { "id": "boosts@benbrowser.app" }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["banners.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"]
+}

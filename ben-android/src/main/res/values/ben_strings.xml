@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<resources>
+    <!-- Drawer -->
+    <string name="ben_new_tab">New Tab</string>
+    <string name="ben_clear">Clear</string>
+    <string name="ben_close_tab">Close Tab</string>
+    <string name="ben_space_menu">Space options</string>
+    <string name="ben_create_space">Create Space</string>
+
+    <!-- Tab menu -->
+    <string name="ben_pin_tab">Pin Tab</string>
+    <string name="ben_unpin_tab">Unpin Tab</string>
+    <string name="ben_add_to_essentials">Add to Essentials</string>
+    <string name="ben_remove_from_essentials">Remove from Essentials</string>
+    <string name="ben_reset_pinned_tab">Back to Pinned Page</string>
+    <string name="ben_replace_pinned_url">Replace Pinned Page with Current</string>
+    <string name="ben_rename_tab">Rename Tab</string>
+    <string name="ben_tab_title">Title</string>
+    <string name="ben_move_to_folder">Move to Folder…</string>
+    <string name="ben_move_to_space">Move to Space</string>
+    <string name="ben_split_with_current">Split with Current Tab</string>
+    <string name="ben_unsplit">Unsplit</string>
+    <string name="ben_share">Share</string>
+
+    <!-- Spaces -->
+    <string name="ben_edit_space">Edit Space</string>
+    <string name="ben_space_name">Name</string>
+    <string name="ben_space_icon">Icon (emoji)</string>
+    <string name="ben_own_container">Separate cookies and logins</string>
+    <string name="ben_own_container_hint">Sites in this space can\'t see your logins from other spaces</string>
+    <string name="ben_theme">Theme</string>
+    <string name="ben_theme_strength">Strength</string>
+    <string name="ben_harmony_single">Single</string>
+    <string name="ben_harmony_complementary">Complementary</string>
+    <string name="ben_harmony_analogous">Analogous</string>
+    <string name="ben_harmony_triadic">Triadic</string>
+    <string name="ben_unload_space">Unload Space</string>
+    <string name="ben_unload_other_spaces">Unload All Other Spaces</string>
+    <string name="ben_delete_space">Delete Space</string>
+    <string name="ben_delete_space_title">Delete Space?</string>
+    <string name="ben_delete_space_body">%1$s and all its tabs will be closed. This can\'t be undone.</string>
+
+    <!-- Folders -->
+    <string name="ben_new_folder">New Folder</string>
+    <string name="ben_folder_name">Folder name</string>
+    <string name="ben_no_folder">No Folder</string>
+    <string name="ben_new_live_folder">New Live Folder</string>
+    <string name="ben_live_folder_source">Feed address, or @username for GitHub</string>
+
+    <!-- Glance and split -->
+    <string name="ben_glance">Glance</string>
+    <string name="ben_open">Open</string>
+    <string name="ben_split">Split</string>
+    <string name="ben_close">Close</string>
+
+    <!-- Little Ben -->
+    <string name="ben_little_name">Little Ben</string>
+    <string name="ben_little_hint">Search or enter address</string>
+    <string name="ben_open_in_ben">Open in Ben</string>
+
+    <!-- Ad blocking -->
+    <string name="ben_settings_adblock">Ad Blocking</string>
+    <string name="ben_adblock_standard">Standard</string>
+    <string name="ben_adblock_standard_hint">Blocks ads and trackers with uBlock Origin and Firefox\'s ad list. Sites work normally.</string>
+    <string name="ben_adblock_strict">Strict</string>
+    <string name="ben_adblock_strict_hint">Also blocks tracking scripts and email trackers. Some videos, comments or maps may not load.</string>
+    <string name="ben_adblock_off">Off</string>
+    <string name="ben_adblock_off_hint">Shows ads. Cryptominers and fingerprinters are still blocked.</string>
+    <string name="ben_setting_hide_banners">Hide subscription banners</string>
+    <string name="ben_setting_hide_banners_hint">Hides subscribe bars, free-article counters and newsletter pop-ups. Full-page paywalls are not affected.</string>
+    <string name="ben_adblock_per_site">To allow ads on one site, tap uBlock Origin in the menu while on that site and turn it off there.</string>
+
+    <!-- Settings -->
+    <string name="ben_settings_tabs">Tabs and Spaces</string>
+    <string name="ben_setting_compact">Compact mode</string>
+    <string name="ben_setting_compact_hint">Hide the toolbars until you scroll up</string>
+    <string name="ben_setting_newtab_urlbar">New tab opens the address bar</string>
+    <string name="ben_setting_separate_essentials">Essentials per space</string>
+    <string name="ben_setting_separate_essentials_hint">Turn off to share one set of Essentials across all spaces</string>
+    <string name="ben_setting_wrap_spaces">Swipe from the last space back to the first</string>
+    <string name="ben_setting_empty_space_newtab">Open a new tab in empty spaces</string>
+    <string name="ben_setting_split_panes">Panes in split view</string>
+    <string name="ben_settings_routing">Space Routing</string>
+    <string name="ben_routing_hint">Links to these sites open in the space you choose, including links from other apps.</string>
+    <string name="ben_routing_site">Site, for example github.com</string>
+    <string name="ben_settings_more">More</string>
+    <string name="ben_add">Add</string>
+    <string name="ben_remove">Remove</string>
+    <string name="ben_done">Done</string>
+    <string name="ben_delete">Delete</string>
+
+    <!-- Boosts -->
+    <string name="ben_boosts">Boosts</string>
+    <string name="ben_boost_brightness">Brightness</string>
+    <string name="ben_boost_contrast">Contrast</string>
+    <string name="ben_boost_saturation">Saturation</string>
+    <string name="ben_boost_dark">Dark mode for this site</string>
+    <string name="ben_boost_text_size">Text size</string>
+    <string name="ben_boost_case">Case</string>
+    <string name="ben_boost_font">Font</string>
+    <string name="ben_boost_original">Original</string>
+    <string name="ben_boost_zapped">%1$d elements zapped</string>
+    <string name="ben_boost_zap">Zap</string>
+    <string name="ben_boost_unzap_all">Unzap All</string>
+    <string name="ben_boost_css">Custom CSS</string>
+    <string name="ben_boost_reset">Reset All Edits</string>
+
+    <!-- Import -->
+    <string name="ben_import_title">Import from Zen</string>
+    <string name="ben_import_how">On your computer, open Zen\'s profile folder (in Zen: Help, More Troubleshooting Information, Profile Folder) and copy zen-sessions.jsonlz4 to this phone. Then pick it here.</string>
+    <string name="ben_import_pick">Choose File</string>
+    <string name="ben_import_found">Found %1$d spaces, %2$d pinned tabs and Essentials, %3$d folders and %4$d open tabs.</string>
+    <string name="ben_import_open_tabs">Also import open tabs</string>
+    <string name="ben_import_go">Import</string>
+    <string name="ben_import_done">Done. Your spaces are in the tab drawer.</string>
+
+    <!-- Messages -->
+    <string name="ben_msg_routed">New tab opened in %1$s</string>
+    <plurals name="ben_msg_cleared">
+        <item quantity="one">%1$d tab closed</item>
+        <item quantity="other">%1$d tabs closed</item>
+    </plurals>
+    <string name="ben_msg_essentials_full">Essentials are full (%1$d)</string>
+    <string name="ben_msg_folder_depth">Folders can only be %1$d levels deep</string>
+    <string name="ben_msg_split_full">Split view holds up to %1$d tabs</string>
+    <string name="ben_msg_last_space">You need at least one space</string>
+    <string name="ben_msg_imported">Imported %1$d spaces and %2$d tabs</string>
+    <string name="ben_undo">Undo</string>
+</resources>

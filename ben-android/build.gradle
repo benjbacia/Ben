@@ -1,0 +1,48 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+// Ben Browser's Android module, built inside the Firefox source tree at
+// mobile/android/fenix/ben-android (fenix-integration/apply.py puts it there).
+// ben-core is compiled into it as a second source folder.
+// Set up like an Android Components module: Kotlin is built into the Android
+// Gradle plugin here, and common-config.gradle sets the SDK levels.
+
+plugins {
+    id 'com.android.library'
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = 'com.benbrowser.android'
+
+    buildFeatures {
+        compose = true
+    }
+
+    sourceSets {
+        main.java.srcDirs += ['../ben-core/src/main/kotlin']
+        test.java.srcDirs += ['../ben-core/src/test/kotlin']
+    }
+}
+
+dependencies {
+    implementation project(':components:browser-state')
+    implementation project(':components:concept-awesomebar')
+    implementation project(':components:concept-engine')
+    implementation project(':components:feature-addons')
+    implementation project(':components:feature-contextmenu')
+    implementation project(':components:feature-tabs')
+    implementation project(':components:lib-state')
+
+    implementation platform(libs.androidx.compose.bom)
+    implementation libs.androidx.compose.foundation
+    implementation libs.androidx.compose.material3
+    implementation libs.androidx.compose.ui
+    implementation libs.androidx.activity.compose
+    implementation libs.androidx.work.runtime
+
+    testImplementation libs.junit4
+}
+
+apply from: '../../android-components/common-config.gradle'

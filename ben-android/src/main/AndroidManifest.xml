@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Little Ben: quick lookups over any app. -->
+        <activity
+            android:name="com.benbrowser.android.littleben.LittleBenActivity"
+            android:exported="true"
+            android:label="@string/ben_little_name"
+            android:theme="@style/Theme.Ben.LittleWindow"
+            android:taskAffinity="com.benbrowser.littleben"
+            android:excludeFromRecents="true"
+            android:documentLaunchMode="always">
+            <intent-filter android:label="@string/ben_little_name">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="com.benbrowser.android.littleben.LittleBenTileService"
+            android:exported="true"
+            android:icon="@drawable/ben_ic_little"
+            android:label="@string/ben_little_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

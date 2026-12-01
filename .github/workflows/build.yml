@@ -1,0 +1,121 @@
+# Builds Ben Browser (Firefox for Android + Ben) and publishes the APK as the
+# "latest" release, so it can be downloaded and installed straight on a phone.
+#
+# Gecko itself is not compiled: Firefox's "artifact build" downloads Mozilla's
+# prebuilt engine for the checked-out revision, then Gradle builds the app.
+
+name: Build Ben
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ben
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      # Firefox branch to build on. main = Nightly (has prebuilt engine parts for every push).
+      FIREFOX_BRANCH: main
+      MOZBUILD_STATE_PATH: ${{ github.workspace }}/.mozbuild
+      GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx6g
+
+    steps:
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/powershell /usr/share/miniconda /usr/local/julia* || true
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
+      - name: Check out Ben
+        uses: actions/checkout@v4
+        with:
+          path: ben
+
+      - name: Check out Firefox (${{ env.FIREFOX_BRANCH }})
+        run: |
+          # Some history is needed so the artifact build can find a revision
+          # that Mozilla has prebuilt engine parts for.
+          git clone --depth 200 --branch "$FIREFOX_BRANCH" --single-branch \
+            https://github.com/mozilla-firefox/firefox.git firefox
+          git -C firefox log -1 --format='Firefox revision: %H (%cd)'
+
+      - name: Add Ben to Firefox for Android
+        run: python3 ben/fenix-integration/apply.py firefox
+
+      - name: Cache Mozilla build tools
+        uses: actions/cache@v4
+        with:
+          path: .mozbuild
+          key: mozbuild-${{ runner.os }}-${{ hashFiles('firefox/python/mozboot/mozboot/android.py') }}
+          restore-keys: mozbuild-${{ runner.os }}-
+
+      - name: Configure an Android artifact build
+        working-directory: firefox
+        run: |
+          cat > mozconfig <<'EOF'
+          ac_add_options --enable-project=mobile/android
+          ac_add_options --enable-artifact-builds
+          ac_add_options --target=aarch64-linux-android
+          mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/objdir-ben
+          EOF
+          echo "MOZCONFIG=$PWD/mozconfig" >> "$GITHUB_ENV"
+
+      - name: Install build tools (mach bootstrap)
+        working-directory: firefox
+        run: ./mach --no-interactive bootstrap --application-choice "GeckoView/Firefox for Android Artifact Mode"
+
+      - name: Download prebuilt engine (mach build)
+        working-directory: firefox
+        run: ./mach build
+
+      - name: Build the app (Gradle)
+        working-directory: firefox
+        run: ./mach gradle fenix:assembleDebug --stacktrace
+
+      - name: Run Ben's core tests
+        working-directory: firefox
+        run: ./mach gradle :ben-android:testDebugUnitTest
+        continue-on-error: true
+
+      - name: Collect the APK
+        id: apk
+        run: |
+          APK=$(find firefox/objdir-ben/gradle/build/mobile/android/fenix/app/outputs/apk/debug -name '*arm64*.apk' | head -1)
+          if [ -z "$APK" ]; then APK=$(find firefox/objdir-ben -path '*fenix*' -name '*.apk' | head -1); fi
+          test -n "$APK" || { echo "No APK found"; exit 1; }
+          cp "$APK" Ben-arm64-debug.apk
+          ls -la Ben-arm64-debug.apk
+          echo "path=Ben-arm64-debug.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ben-arm64-debug
+          path: Ben-arm64-debug.apk
+
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ben
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "../Ben-arm64-debug.apk" \
+            --title "Ben (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7} on Firefox ${FIREFOX_BRANCH}. Install Ben-arm64-debug.apk on a 64-bit Android phone." \
+            --prerelease --target "$GITHUB_SHA"
+
+      - name: Show disk use
+        if: always()
+        run: df -h /
