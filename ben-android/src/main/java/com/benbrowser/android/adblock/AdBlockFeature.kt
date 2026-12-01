@@ -14,6 +14,7 @@ import com.benbrowser.core.state.BenStore
 import mozilla.components.concept.engine.Engine
 import mozilla.components.concept.engine.EngineSession.TrackingProtectionPolicy
 import mozilla.components.concept.engine.EngineSession.TrackingProtectionPolicy.TrackingCategory
+import mozilla.components.concept.engine.EngineSession.TrackingProtectionPolicyForSessionTypes
 import mozilla.components.concept.engine.webextension.EnableSource
 import mozilla.components.concept.engine.webextension.InstallationMethod
 import mozilla.components.concept.engine.webextension.WebExtension
@@ -105,7 +106,7 @@ class AdBlockFeature(
          * TrackingProtectionPolicyFactory should return this (for normal and
          * private tabs) whenever the user hasn't chosen a custom setup.
          */
-        fun policyFor(level: AdBlockLevel): TrackingProtectionPolicy {
+        fun policyFor(level: AdBlockLevel): TrackingProtectionPolicyForSessionTypes {
             val categories = AdBlock.categoriesFor(level).map {
                 when (it) {
                     AdBlock.Category.ADS -> TrackingCategory.AD

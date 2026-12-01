@@ -70,6 +70,7 @@ fun BenTabDrawerHost(
     onNewTab: () -> Unit,
     onShareTab: (TabMeta) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSettings: (() -> Unit)? = null,
     favicon: (@Composable (TabMeta, Int) -> Unit)? = null,
 ) {
     val state = store.collectState()
@@ -109,6 +110,7 @@ fun BenTabDrawerHost(
                 onEdit = { overlay = Overlay.EditSpace(o.space) },
                 onNewFolder = { overlay = Overlay.NewFolder(o.space.id, emptyList()) },
                 onNewLiveFolder = { overlay = Overlay.NewLiveFolder(o.space.id) },
+                onOpenSettings = onOpenSettings?.let { open -> { overlay = null; open() } },
                 dispatch = dispatch,
                 dismiss = { if (overlay is Overlay.SpaceMenu) overlay = null },
             )

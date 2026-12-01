@@ -5,6 +5,7 @@
 package com.benbrowser.android
 
 import android.content.Context
+import com.benbrowser.android.boosts.BoostsFeature
 import com.benbrowser.android.boosts.BoostsRepository
 import com.benbrowser.android.fenix.BenMiddleware
 import com.benbrowser.android.fenix.FenixEffectHandler
@@ -28,7 +29,18 @@ class BenComponents(
     context: Context,
     private val browserStore: () -> BrowserStore,
 ) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
+
+    /** Set at startup (BenStartup); used by screens that show pages. */
+    @Volatile var engine: mozilla.components.concept.engine.Engine? = null
+
+    /** Set when Boosts is installed (BenStartup). */
+    @Volatile var boostsFeature: BoostsFeature? = null
+
+    /** Browser-screen requests from the palette, such as "New Boost". */
+    val browserRequests = kotlinx.coroutines.flow.MutableSharedFlow<com.benbrowser.core.palette.UiCommand>(extraBufferCapacity = 4)
+
+    fun browserStoreOrNull(): BrowserStore? = runCatching { browserStore() }.getOrNull()
 
     val storage = BenStorage(appContext)
 
@@ -53,13 +65,16 @@ class BenComponents(
 
     @Volatile private var started = false
 
+    /**
+     * Call once the BrowserStore exists. Ben does not reconcile tabs here: Fenix
+     * restores its saved tabs a moment later, and the middleware reconciles when
+     * that restore arrives (reconciling earlier could lose or duplicate tabs).
+     */
     fun onBrowserStoreReady() {
         if (started) return
         started = true
         _usage.value = storage.loadUsage()
-        // The middleware reconciles again after Fenix restores its tabs (RestoreCompleteAction).
-        val bs = browserStore()
-        store.dispatch(BenAction.Reconcile(BenMiddleware.browserTabs(bs.state), bs.state.selectedTabId))
+        store // load Ben's saved state now, off the first drawer open
     }
 
     fun recordPaletteUse(commandId: String) {
@@ -77,5 +92,14 @@ class BenComponents(
             instance ?: synchronized(this) { instance ?: BenComponents(context, browserStore).also { instance = it } }
 
         fun get(): BenComponents = checkNotNull(instance) { "BenComponents.init() must run first (FenixApplication.onCreate)" }
+
+        fun getOrNull(): BenComponents? = instance
+
+        /**
+         * Ben's ad-blocking level for Fenix's tracking-protection factory. The
+         * engine can be created before Ben, so this falls back to the default.
+         */
+        fun currentAdBlockLevel(): com.benbrowser.core.model.AdBlockLevel =
+            instance?.let { runCatching { it.store.state.settings.adBlocking }.getOrNull() } ?: com.benbrowser.core.model.BenSettings().adBlocking
     }
 }

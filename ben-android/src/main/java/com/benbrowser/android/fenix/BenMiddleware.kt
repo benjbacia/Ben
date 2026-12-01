@@ -30,6 +30,13 @@ class BenMiddleware(
     private val benStore: () -> BenStore,
 ) : Middleware<BrowserState, BrowserAction> {
 
+    /**
+     * False until Fenix has restored its saved tabs. Before that, BrowserStore
+     * holds only part of the session, and reconciling against it would make Ben
+     * re-create pinned tabs that are about to be restored (duplicates).
+     */
+    @Volatile private var restored = false
+
     override fun invoke(
         store: Store<BrowserState, BrowserAction>,
         next: (BrowserAction) -> Unit,
@@ -71,12 +78,18 @@ class BenMiddleware(
             }
             is RestoreCompleteAction -> {
                 next(action)
+                restored = true
+                ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
+            }
+            is TabListAction.RestoreAction -> {
+                next(action)
+                restored = true
                 ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
             }
             is TabListAction -> {
-                // Restore, remove-all, moves and anything new: re-sync the whole list.
+                // Remove-all, moves and anything new: re-sync the whole list (only once restored).
                 next(action)
-                ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
+                if (restored) ben.dispatch(BenAction.Reconcile(browserTabs(store.state), store.state.selectedTabId))
             }
             else -> next(action)
         }

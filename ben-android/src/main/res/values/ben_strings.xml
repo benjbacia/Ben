@@ -74,6 +74,7 @@
     <string name="ben_adblock_per_site">To allow ads on one site, tap uBlock Origin in the menu while on that site and turn it off there.</string>
 
     <!-- Settings -->
+    <string name="ben_settings_title">Ben Settings</string>
     <string name="ben_settings_tabs">Tabs and Spaces</string>
     <string name="ben_setting_compact">Compact mode</string>
     <string name="ben_setting_compact_hint">Hide the toolbars until you scroll up</string>
@@ -107,6 +108,11 @@
     <string name="ben_boost_unzap_all">Unzap All</string>
     <string name="ben_boost_css">Custom CSS</string>
     <string name="ben_boost_reset">Reset All Edits</string>
+    <string name="ben_boosts_empty">No Boosts yet. On any site, type ">boost" in the address bar to restyle it or Zap parts away.</string>
+    <string name="ben_boost_on">On</string>
+    <string name="ben_boost_off">Off</string>
+    <string name="ben_new_space_name">Space %1$d</string>
+    <string name="ben_not_available">Not available in Ben yet</string>
 
     <!-- Import -->
     <string name="ben_import_title">Import from Zen</string>

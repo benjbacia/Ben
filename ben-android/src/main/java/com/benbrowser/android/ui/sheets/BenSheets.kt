@@ -117,7 +117,16 @@ private fun MenuItem(text: String, onClick: () -> Unit) {
 /** Space actions: Zen's space context menu. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SpaceMenuSheet(state: BenState, space: Space, onEdit: () -> Unit, onNewFolder: () -> Unit, onNewLiveFolder: () -> Unit, dispatch: (BenAction) -> Unit, dismiss: () -> Unit) {
+fun SpaceMenuSheet(
+    state: BenState,
+    space: Space,
+    onEdit: () -> Unit,
+    onNewFolder: () -> Unit,
+    onNewLiveFolder: () -> Unit,
+    dispatch: (BenAction) -> Unit,
+    dismiss: () -> Unit,
+    onOpenSettings: (() -> Unit)? = null,
+) {
     var confirmDelete by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = dismiss) {
         Column(Modifier.padding(bottom = 24.dp)) {
@@ -128,6 +137,10 @@ fun SpaceMenuSheet(state: BenState, space: Space, onEdit: () -> Unit, onNewFolde
             MenuItem(stringResource(R.string.ben_unload_space)) { dispatch(BenAction.UnloadSpace(space.id)); dismiss() }
             MenuItem(stringResource(R.string.ben_unload_other_spaces)) { dispatch(BenAction.UnloadOtherSpaces(space.id)); dismiss() }
             if (state.spaces.size > 1) MenuItem(stringResource(R.string.ben_delete_space)) { confirmDelete = true }
+            if (onOpenSettings != null) {
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                MenuItem(stringResource(R.string.ben_settings_title)) { onOpenSettings() }
+            }
         }
     }
     if (confirmDelete) {

@@ -5,6 +5,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
+        <!-- Ben's own settings, Zen import and Boosts list. -->
+        <activity
+            android:name="com.benbrowser.android.ui.settings.BenSettingsActivity"
+            android:exported="false"
+            android:label="@string/ben_settings_title"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- Little Ben: quick lookups over any app. -->
         <activity
             android:name="com.benbrowser.android.littleben.LittleBenActivity"
